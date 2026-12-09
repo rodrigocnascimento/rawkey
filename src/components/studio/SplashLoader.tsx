@@ -27,7 +27,7 @@ export function SplashLoader() {
     >
       <div className="splash-card">
         <img
-          src="/logo.png"
+          src={`${import.meta.env.BASE_URL}logo.png`}
           alt="RawKey"
           className="splash-logo"
           width={180}

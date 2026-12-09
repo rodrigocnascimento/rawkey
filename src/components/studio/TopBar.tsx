@@ -53,7 +53,13 @@ export function TopBar({ theme, onTheme }: { theme: StudioTheme; onTheme: (theme
   return (
     <header className="studio-header">
       <div className="studio-brand">
-        <img src="/icon.png" alt="" className="studio-brand-icon" width={22} height={22} />
+        <img
+          src={`${import.meta.env.BASE_URL}icon.png`}
+          alt=""
+          className="studio-brand-icon"
+          width={22}
+          height={22}
+        />
         <p className="studio-title">
           <span className="studio-title-raw">Raw</span>
           <span className="studio-title-key">Key</span>

@@ -4,6 +4,8 @@ import { TanStackDevtools } from '@tanstack/react-devtools'
 
 import appCss from '../styles.css?url'
 
+const baseUrl = import.meta.env.BASE_URL
+
 export const Route = createRootRoute({
   head: () => ({
     meta: [
@@ -22,11 +24,11 @@ export const Route = createRootRoute({
       {
         rel: 'icon',
         type: 'image/png',
-        href: '/favicon.png',
+        href: `${baseUrl}favicon.png`,
       },
       {
         rel: 'apple-touch-icon',
-        href: '/icon.png',
+        href: `${baseUrl}icon.png`,
       },
       {
         rel: 'stylesheet',
