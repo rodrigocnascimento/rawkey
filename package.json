@@ -1,6 +1,6 @@
 {
   "name": "rawkey",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Web studio for QMK, VIA, and Vial keyboards with WebHID and interactive 2.5D/3D preview.",
   "private": true,
   "type": "module",

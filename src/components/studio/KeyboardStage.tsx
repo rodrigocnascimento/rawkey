@@ -2,6 +2,7 @@ import { OrbitControls, RoundedBox } from '@react-three/drei'
 import { Canvas, useFrame } from '@react-three/fiber'
 import { useCallback, useEffect, useMemo, useRef } from 'react'
 import { Color, type Group, type MeshStandardMaterial } from 'three'
+import { useI18n } from '../../lib/i18n/index.ts'
 import { keycapFace } from '../../lib/qmk/keycodes.ts'
 import { useStudio } from '../../store/studio.ts'
 import { silakkaCap } from './keycap-skin.ts'
@@ -168,6 +169,7 @@ function Scene({
 }
 
 export function KeyboardStage({ theme }: { theme: StudioTheme }) {
+  const { t } = useI18n()
   const layout = useStudio((state) => state.layout)
   const selectKey = useStudio((state) => state.selectKey)
   const keys = useMemo(() => layoutToKeys(layout), [layout])
@@ -197,7 +199,7 @@ export function KeyboardStage({ theme }: { theme: StudioTheme }) {
         <Scene keys={keys} theme={theme} onRig={bindRig} />
       </Canvas>
       <button type="button" className="studio-btn absolute bottom-3 left-3" onClick={resetCamera}>
-        Resetar câmera
+        {t.stage.resetCamera}
       </button>
     </div>
   )

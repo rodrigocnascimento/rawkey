@@ -1,6 +1,7 @@
 import { create } from 'zustand'
 import { hidClient, hidErrorMessage, webHidAvailable } from '../lib/hid/client.ts'
 import { matrixPressEdges } from '../lib/hid/protocol.ts'
+import { useLocale, type LocalizedText } from '../lib/i18n/index.ts'
 import { KC_TRNS, keycodeToName } from '../lib/qmk/keycodes.ts'
 import { isTapDance, layerGesture, type TapDance } from '../lib/qmk/layer-gesture.ts'
 import { exportKeymapDocument, parseImportedKeymap, type VialExtras } from '../lib/qmk/keymap-io.ts'
@@ -19,7 +20,7 @@ export type StudioMode = 'offline' | 'live'
 
 export interface StatusMessage {
   kind: 'info' | 'success' | 'error'
-  text: string
+  text: LocalizedText
 }
 
 export interface KeySelection {
@@ -110,7 +111,7 @@ function startMatrixWatch(
           set({
             message: {
               kind: 'info',
-              text: 'O firmware não informa a tecla física. Clique na tecla laranja do desenho para abrir a layer 1.',
+              text: (t) => t.studio.matrixUnsupported,
             },
           })
           return
@@ -167,7 +168,7 @@ async function pullDevice(set: (partial: Partial<StudioState>) => void, get: () 
     connection: 'connected',
     deviceName: hidClient.productName,
     mode: 'live',
-    message: { kind: 'success', text: `Conectado. Protocolo VIA ${version}.` },
+    message: { kind: 'success', text: (t) => t.studio.connectedVia(version) },
   })
   matrixUnsupported = false
   stopMatrixWatch()
@@ -177,7 +178,7 @@ async function pullDevice(set: (partial: Partial<StudioState>) => void, get: () 
     set({
       message: {
         kind: 'info',
-        text: 'Teclado bloqueado. Desbloqueie no Vial para o hold da tecla laranja aparecer aqui. No desenho, clique nela para abrir a layer 1.',
+        text: (t) => t.studio.keyboardLocked,
       },
     })
   })
@@ -211,7 +212,7 @@ export const useStudio = create<StudioState>((set, get) => ({
       set({
         message: {
           kind: 'info',
-          text: 'Este navegador não tem WebHID. O preview offline continua disponível. Use Chrome, Edge ou Brave para o teclado.',
+          text: (t) => t.studio.noWebHidOffline,
         },
       })
       return
@@ -224,7 +225,7 @@ export const useStudio = create<StudioState>((set, get) => ({
     } catch (error) {
       set({
         connection: 'error',
-        message: { kind: 'error', text: hidErrorMessage(error) },
+        message: { kind: 'error', text: (_t, locale) => hidErrorMessage(error, locale) },
       })
     }
   },
@@ -235,7 +236,9 @@ export const useStudio = create<StudioState>((set, get) => ({
       try {
         await pullDevice(set, get)
       } catch (error) {
-        set({ message: { kind: 'error', text: hidErrorMessage(error) } })
+        set({
+          message: { kind: 'error', text: (_t, locale) => hidErrorMessage(error, locale) },
+        })
       }
       return
     }
@@ -261,7 +264,7 @@ export const useStudio = create<StudioState>((set, get) => ({
   assignKey: async (keycode) => {
     const { selected, activeLayer, mode, keymap } = get()
     if (!selected) {
-      set({ message: { kind: 'info', text: 'Selecione uma tecla no teclado.' } })
+      set({ message: { kind: 'info', text: (t) => t.studio.selectKeyPrompt } })
       return
     }
     const previous = cloneKeymap(keymap)
@@ -269,20 +272,22 @@ export const useStudio = create<StudioState>((set, get) => ({
     next[activeLayer]![selected.row]![selected.col] = keycode
     set({ keymap: next, listening: false })
     if (mode !== 'live' || get().connection !== 'connected') {
+      const keyName = keycodeToName(keycode)
       set({
-        message: { kind: 'success', text: `${keycodeToName(keycode)} atualizado no preview.` },
+        message: { kind: 'success', text: (t) => t.studio.updatedPreview(keyName) },
       })
       return
     }
     try {
       await hidClient.setKeycode(activeLayer, selected.row, selected.col, keycode)
+      const keyName = keycodeToName(keycode)
       set({
-        message: { kind: 'success', text: `${keycodeToName(keycode)} gravado no teclado.` },
+        message: { kind: 'success', text: (t) => t.studio.writtenToKeyboard(keyName) },
       })
     } catch (error) {
       set({
         keymap: previous,
-        message: { kind: 'error', text: hidErrorMessage(error) },
+        message: { kind: 'error', text: (_t, locale) => hidErrorMessage(error, locale) },
       })
     }
   },
@@ -294,7 +299,7 @@ export const useStudio = create<StudioState>((set, get) => ({
         connection: 'error',
         message: {
           kind: 'error',
-          text: 'Este navegador não tem WebHID. Use Chrome, Edge ou Brave.',
+          text: (t) => t.studio.noWebHidError,
         },
       })
       return
@@ -307,7 +312,7 @@ export const useStudio = create<StudioState>((set, get) => ({
     } catch (error) {
       set({
         connection: hidClient.connected ? 'connected' : 'error',
-        message: { kind: 'error', text: hidErrorMessage(error) },
+        message: { kind: 'error', text: (_t, locale) => hidErrorMessage(error, locale) },
       })
     }
   },
@@ -323,23 +328,24 @@ export const useStudio = create<StudioState>((set, get) => ({
       mode: 'offline',
       pressCounts: {},
       layerReturn: null,
-      message: { kind: 'info', text: 'Desconectado. O keymap em memória foi mantido.' },
+      message: { kind: 'info', text: (t) => t.studio.disconnectedKept },
     })
   },
 
   importDocument: (raw) => {
-    const parsed = parseImportedKeymap(raw)
+    const parsed = parseImportedKeymap(raw, useLocale.getState().locale)
     if (!parsed.ok) {
-      set({ message: { kind: 'error', text: parsed.error } })
+      set({ message: { kind: 'error', text: parsed.localizedError } })
       return
     }
+    const { source, layerCount, keyboard } = parsed.value
     set({
-      keyboard: parsed.value.keyboard,
+      keyboard,
       layout: parsed.value.layout,
       keymap: parsed.value.keymap,
       rows: parsed.value.rows,
       cols: parsed.value.cols,
-      layerCount: parsed.value.layerCount,
+      layerCount,
       activeLayer: 0,
       selected: null,
       mode: 'offline',
@@ -350,10 +356,10 @@ export const useStudio = create<StudioState>((set, get) => ({
       layerReturn: null,
       message: {
         kind: 'success',
-        text:
-          parsed.value.source === 'vial'
-            ? `Backup Vial importado (${parsed.value.layerCount} ${parsed.value.layerCount === 1 ? 'layer' : 'layers'}).`
-            : `JSON importado (${parsed.value.keyboard}).`,
+        text: (t) =>
+          source === 'vial'
+            ? t.studio.vialImported(layerCount)
+            : t.studio.jsonImported(keyboard),
       },
     })
   },
@@ -374,7 +380,7 @@ export const useStudio = create<StudioState>((set, get) => ({
         set({
           message: {
             kind: 'info',
-            text: 'Importe o backup .vil de novo para o hold do TD(1) abrir a layer 1.',
+            text: (t) => t.studio.reimportVialTapDance,
           },
         })
       }

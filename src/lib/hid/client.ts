@@ -1,3 +1,4 @@
+import { getMessages, type Locale } from '../i18n/index.ts'
 import {
   bytesToKeymap,
   decodeKeycode,
@@ -15,7 +16,19 @@ import {
   encodeSetKeycode,
   keymapChunkPlan,
 } from './protocol.ts'
-import { VIA_FILTER } from './types.ts'
+import { ProtocolError, VIA_FILTER } from './types.ts'
+
+type HidErrorCode = 'no_device' | 'timeout' | 'no_webhid'
+
+class HidClientError extends Error {
+  readonly code: HidErrorCode
+
+  constructor(code: HidErrorCode) {
+    super(code)
+    this.name = 'HidClientError'
+    this.code = code
+  }
+}
 
 const RESPONSE_TIMEOUT_MS = 1500
 const FALLBACK_LAYER_COUNT = 4
@@ -29,15 +42,24 @@ export function webHidAvailable(): boolean {
   return browserHid() !== null
 }
 
-export function hidErrorMessage(error: unknown): string {
+export function hidErrorMessage(error: unknown, locale?: Locale): string {
+  const { hid } = getMessages(locale)
   if (error instanceof DOMException) {
-    if (error.name === 'NotFoundError') return 'Nenhum teclado selecionado.'
+    if (error.name === 'NotFoundError') return hid.notFound
     if (error.name === 'NotAllowedError' || error.name === 'SecurityError') {
-      return 'Acesso HID negado.'
+      return hid.denied
     }
   }
+  if (error instanceof HidClientError) {
+    if (error.code === 'no_device') return hid.noDevice
+    if (error.code === 'timeout') return hid.timeout
+    return hid.noWebHid
+  }
+  if (error instanceof ProtocolError && error.command !== undefined) {
+    return hid.commandUnsupported(error.command.toString(16))
+  }
   if (error instanceof Error && error.message) return error.message
-  return 'Falha na conexão HID.'
+  return hid.failed
 }
 
 function isViaDevice(device: HIDDevice): boolean {
@@ -99,14 +121,14 @@ export class HidClient {
   private async transact(payload: Uint8Array): Promise<Uint8Array> {
     const device = this.device
     if (!device?.opened) {
-      throw new Error('Nenhum teclado conectado.')
+      throw new HidClientError('no_device')
     }
     const response = new Promise<Uint8Array>((resolve, reject) => {
       this.pending = resolve
       this.timer = setTimeout(() => {
         this.pending = null
         this.timer = null
-        reject(new Error('O teclado não respondeu a tempo.'))
+        reject(new HidClientError('timeout'))
       }, RESPONSE_TIMEOUT_MS)
     })
     await device.sendReport(0, payload)
@@ -131,7 +153,7 @@ export class HidClient {
   async reconnectGranted(): Promise<HIDDevice | null> {
     const hid = browserHid()
     if (!hid) {
-      throw new Error('Este navegador não tem WebHID. Use Chrome, Edge ou Brave.')
+      throw new HidClientError('no_webhid')
     }
     const granted = (await hid.getDevices()).filter(isViaDevice)
     const device = granted[0]
@@ -145,7 +167,7 @@ export class HidClient {
   async connect(): Promise<HIDDevice> {
     const hid = browserHid()
     if (!hid) {
-      throw new Error('Este navegador não tem WebHID. Use Chrome, Edge ou Brave.')
+      throw new HidClientError('no_webhid')
     }
     const device = await hid.requestDevice({ filters: [VIA_FILTER] })
     const selected = device[0]

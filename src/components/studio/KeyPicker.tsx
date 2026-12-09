@@ -1,18 +1,27 @@
 import { ChevronDown, ChevronUp } from 'lucide-react'
 import { useMemo, useState } from 'react'
-import { KEYCODES, keycapFace, keycapKind, keycodeHex, type KeycodeCategory } from '../../lib/qmk/keycodes.ts'
+import { useI18n } from '../../lib/i18n/index.ts'
+import {
+  KEYCODES,
+  keycapFace,
+  keycapKind,
+  keycodeHex,
+  keycodeLegend,
+  type KeycodeCategory,
+} from '../../lib/qmk/keycodes.ts'
 import { useStudio } from '../../store/studio.ts'
 
-const CATEGORIES: Array<{ id: KeycodeCategory | 'all'; label: string }> = [
-  { id: 'all', label: 'Todos' },
-  { id: 'basic', label: 'Basic' },
-  { id: 'modifiers', label: 'Modifiers' },
-  { id: 'navigation', label: 'Navigation' },
-  { id: 'layer', label: 'Layer' },
-  { id: 'special', label: 'Special' },
+const CATEGORY_IDS: Array<KeycodeCategory | 'all'> = [
+  'all',
+  'basic',
+  'modifiers',
+  'navigation',
+  'layer',
+  'special',
 ]
 
 export function KeyPicker() {
+  const { locale, t } = useI18n()
   const [query, setQuery] = useState('')
   const [category, setCategory] = useState<KeycodeCategory | 'all'>('basic')
   const [open, setOpen] = useState(true)
@@ -29,17 +38,21 @@ export function KeyPicker() {
     const needle = query.trim().toLowerCase()
     return KEYCODES.filter((entry) => {
       if (category !== 'all' && entry.category !== category) return false
+      const legend = keycodeLegend(entry.name, locale)
       if (!needle) return true
-      return entry.name.toLowerCase().includes(needle) || entry.legend.toLowerCase().includes(needle)
-    })
-  }, [category, query])
+      return entry.name.toLowerCase().includes(needle) || legend.toLowerCase().includes(needle)
+    }).map((entry) => ({
+      ...entry,
+      localizedLegend: keycodeLegend(entry.name, locale),
+    }))
+  }, [category, locale, query])
 
   const summary = selected
-    ? `Matrix [${selected.row}, ${selected.col}]${face ? ` · ${face.primary}` : ''}${code !== null ? ` · ${keycodeHex(code)}` : ''}`
-    : 'Nenhuma tecla selecionada'
+    ? `${t.picker.matrix} [${selected.row}, ${selected.col}]${face ? ` · ${face.primary}` : ''}${code !== null ? ` · ${keycodeHex(code)}` : ''}`
+    : t.picker.noKeySelected
 
   return (
-    <section className={`studio-dock${open ? '' : ' is-shut'}`} aria-label="Atribuir tecla">
+    <section className={`studio-dock${open ? '' : ' is-shut'}`} aria-label={t.picker.dockAria}>
       <div className="dock-bar">
         <button
           type="button"
@@ -48,13 +61,13 @@ export function KeyPicker() {
           onClick={() => setOpen((value) => !value)}
         >
           {open ? <ChevronDown size={13} /> : <ChevronUp size={13} />}
-          {open ? 'Recolher' : 'Expandir'}
+          {open ? t.picker.collapse : t.picker.expand}
         </button>
         {open ? (
           <input
             value={query}
             onChange={(event) => setQuery(event.target.value)}
-            placeholder="Buscar keycode"
+            placeholder={t.picker.searchPlaceholder}
             className="dock-search"
           />
         ) : null}
@@ -67,20 +80,20 @@ export function KeyPicker() {
           disabled={!selected}
           onClick={() => setListening(!listening)}
         >
-          {listening ? 'Ouvindo…' : 'Escutar tecla'}
+          {listening ? t.picker.listening : t.picker.listenKey}
         </button>
       </div>
       {open ? (
         <>
           <div className="dock-filters">
-            {CATEGORIES.map((item) => (
+            {CATEGORY_IDS.map((id) => (
               <button
-                key={item.id}
+                key={id}
                 type="button"
-                onClick={() => setCategory(item.id)}
-                className={`studio-tab${category === item.id ? ' is-on' : ''}`}
+                onClick={() => setCategory(id)}
+                className={`studio-tab${category === id ? ' is-on' : ''}`}
               >
-                {item.label}
+                {t.picker.categories[id]}
               </button>
             ))}
           </div>
@@ -89,11 +102,11 @@ export function KeyPicker() {
               <button
                 key={entry.name}
                 type="button"
-                title={`${entry.legend} · ${entry.name}`}
+                title={`${entry.localizedLegend} · ${entry.name}`}
                 className={`dock-key cap-${keycapKind(entry.value)}`}
                 onClick={() => void assignKey(entry.value)}
               >
-                <span className="cap-primary">{entry.legend}</span>
+                <span className="cap-primary">{entry.localizedLegend}</span>
                 <span className="cap-secondary">{entry.name}</span>
               </button>
             ))}

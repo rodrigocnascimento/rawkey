@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react'
+import { useI18n } from '../../lib/i18n/index.ts'
 
 const HOLD_MS = 1700
 const FADE_MS = 350
 
 export function SplashLoader() {
+  const { t } = useI18n()
   const [leaving, setLeaving] = useState(false)
   const [visible, setVisible] = useState(true)
 
@@ -23,7 +25,7 @@ export function SplashLoader() {
       className={`splash-overlay${leaving ? ' is-leaving' : ''}`}
       role="status"
       aria-live="polite"
-      aria-label="Carregando RawKey"
+      aria-label={t.splash.loading}
     >
       <div className="splash-card">
         <img

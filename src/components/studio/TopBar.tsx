@@ -1,10 +1,12 @@
-import { Cable, Download, Moon, Sun, Unplug, Upload } from 'lucide-react'
+import { Cable, Download, Moon, Sun, TriangleAlert, Unplug, Upload } from 'lucide-react'
 import { useRef } from 'react'
+import { resolveText, useI18n } from '../../lib/i18n/index.ts'
 import { currentKeymapDocument, useStudio } from '../../store/studio.ts'
 import type { StudioTheme } from './theme.ts'
 
 export function TopBar({ theme, onTheme }: { theme: StudioTheme; onTheme: (theme: StudioTheme) => void }) {
   const fileRef = useRef<HTMLInputElement>(null)
+  const { locale, t } = useI18n()
   const keyboard = useStudio((state) => state.keyboard)
   const mode = useStudio((state) => state.mode)
   const setMode = useStudio((state) => state.setMode)
@@ -23,10 +25,12 @@ export function TopBar({ theme, onTheme }: { theme: StudioTheme; onTheme: (theme
   const status = connected
     ? `${keyboard} · VIA ${protocolVersion ?? '?'}`
     : connection === 'connecting'
-      ? 'Conectando…'
+      ? t.topBar.connecting
       : hidSupported === false
-        ? 'Sem WebHID'
-        : 'Desconectado'
+        ? t.topBar.noWebHid
+        : t.topBar.disconnected
+
+  const messageText = message ? resolveText(message.text, locale) : null
 
   function exportJson() {
     const document = currentKeymapDocument()
@@ -45,7 +49,7 @@ export function TopBar({ theme, onTheme }: { theme: StudioTheme; onTheme: (theme
       importDocument(JSON.parse(await file.text()))
     } catch {
       useStudio.setState({
-        message: { kind: 'error', text: 'O arquivo não é um JSON válido.' },
+        message: { kind: 'error', text: (messages) => messages.topBar.invalidJson },
       })
     }
   }
@@ -71,7 +75,7 @@ export function TopBar({ theme, onTheme }: { theme: StudioTheme; onTheme: (theme
       </span>
       {connected ? (
         <button type="button" className="studio-btn" onClick={() => void disconnect()}>
-          <Unplug size={13} /> Desconectar
+          <Unplug size={13} /> {t.topBar.disconnect}
         </button>
       ) : (
         <button
@@ -80,10 +84,10 @@ export function TopBar({ theme, onTheme }: { theme: StudioTheme; onTheme: (theme
           disabled={connection === 'connecting' || hidSupported === false}
           onClick={() => void connect()}
         >
-          <Cable size={13} /> Conectar
+          <Cable size={13} /> {t.topBar.connect}
         </button>
       )}
-      <div className="studio-layers" role="tablist" aria-label="Layer">
+      <div className="studio-layers" role="tablist" aria-label={t.topBar.layerAria}>
         {Array.from({ length: layerCount }, (_, layer) => (
           <button
             key={layer}
@@ -101,17 +105,17 @@ export function TopBar({ theme, onTheme }: { theme: StudioTheme; onTheme: (theme
       <select
         className="studio-select"
         value={mode}
-        aria-label="Modo"
+        aria-label={t.topBar.modeAria}
         onChange={(event) => void setMode(event.target.value === 'live' ? 'live' : 'offline')}
       >
-        <option value="live">Live HID</option>
-        <option value="offline">Offline</option>
+        <option value="live">{t.topBar.modeLive}</option>
+        <option value="offline">{t.topBar.modeOffline}</option>
       </select>
       <button type="button" className="studio-btn" onClick={exportJson}>
-        <Download size={13} /> Exportar
+        <Download size={13} /> {t.topBar.export}
       </button>
       <button type="button" className="studio-btn" onClick={() => fileRef.current?.click()}>
-        <Upload size={13} /> Importar
+        <Upload size={13} /> {t.topBar.import}
       </button>
       <input
         ref={fileRef}
@@ -126,22 +130,27 @@ export function TopBar({ theme, onTheme }: { theme: StudioTheme; onTheme: (theme
       <button
         type="button"
         className="studio-btn"
-        aria-label={theme === 'dark' ? 'Tema claro' : 'Tema escuro'}
+        aria-label={theme === 'dark' ? t.topBar.lightTheme : t.topBar.darkTheme}
+        title={theme === 'dark' ? t.topBar.lightTheme : t.topBar.darkTheme}
         onClick={() => onTheme(theme === 'dark' ? 'light' : 'dark')}
       >
         {theme === 'dark' ? <Sun size={13} /> : <Moon size={13} />}
       </button>
-      {message ? (
+      {message && messageText ? (
         <p
           role="status"
           className={`studio-note${message.kind === 'error' ? ' is-error' : message.kind === 'success' ? ' is-ok' : ''}`}
-          title={message.text}
+          title={messageText}
         >
-          {message.text}
+          {messageText}
         </p>
       ) : (
         <span className="studio-note" />
       )}
+      <span className="studio-warning" title={t.topBar.betaNotice}>
+        <TriangleAlert size={13} aria-hidden="true" />
+        <span className="studio-warning-text">{t.topBar.betaNotice}</span>
+      </span>
     </header>
   )
 }

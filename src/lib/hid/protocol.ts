@@ -18,7 +18,10 @@ function packet(command: number, payload: number[] = []): Uint8Array {
 
 function assertHandled(bytes: Uint8Array, command: number): void {
   if (bytes[0] === ViaCommand.Unhandled) {
-    throw new ProtocolError(`Command 0x${command.toString(16)} is not supported by this keyboard.`)
+    throw new ProtocolError(
+      `Command 0x${command.toString(16)} is not supported by this keyboard.`,
+      command,
+    )
   }
 }
 

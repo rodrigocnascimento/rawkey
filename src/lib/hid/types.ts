@@ -42,8 +42,11 @@ export const KEYMAP_CHUNK_SIZE = 28
 export type HidConnection = 'idle' | 'connecting' | 'connected' | 'error'
 
 export class ProtocolError extends Error {
-  constructor(message: string) {
+  readonly command?: number
+
+  constructor(message: string, command?: number) {
     super(message)
     this.name = 'ProtocolError'
+    this.command = command
   }
 }

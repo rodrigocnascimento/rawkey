@@ -8,6 +8,8 @@
  * when those VIA/Vial opcodes are implemented.
  */
 
+import { MESSAGES, type Locale } from '../i18n/messages.ts'
+
 export const QK_MOMENTARY = 0x5220
 export const QK_MOMENTARY_MAX = 0x523f
 export const QK_TOGGLE_LAYER = 0x5260
@@ -148,19 +150,23 @@ const LEGEND: Record<string, string> = {
   KC_UP: '↑',
 }
 
-export function keycodeLegend(name: string): string {
+export function keycodeLegend(name: string, locale: Locale = 'pt-BR'): string {
+  const localized = MESSAGES[locale].keycodes.legends[name]
+  if (localized) return localized
   const known = LEGEND[name]
   if (known) return known
   const layer = /^(MO|TG)\((\d+)\)$/.exec(name)
   if (layer) {
-    return layer[1] === 'MO' ? `Segura a layer ${layer[2]}` : `Liga/desliga a layer ${layer[2]}`
+    return layer[1] === 'MO'
+      ? MESSAGES[locale].keycodes.holdLayer(layer[2]!)
+      : MESSAGES[locale].keycodes.toggleLayer(layer[2]!)
   }
   const tapDance = /^TD\((\d+)\)$/.exec(name)
-  if (tapDance) return `Tap dance ${tapDance[1]}`
+  if (tapDance) return MESSAGES[locale].keycodes.tapDance(tapDance[1]!)
   const toLayer = /^TO\((\d+)\)$/.exec(name)
-  if (toLayer) return `Vai para a layer ${toLayer[1]}`
+  if (toLayer) return MESSAGES[locale].keycodes.toLayer(toLayer[1]!)
   const macro = /^M(\d+)$/.exec(name)
-  if (macro) return `Macro ${macro[1]}`
+  if (macro) return MESSAGES[locale].keycodes.macro(macro[1]!)
   return name
 }
 
@@ -542,6 +548,6 @@ export function keycapFace(value: number): { primary: string; secondary: string 
 }
 
 /** Human-readable key for a numeric code, such as "A" for KC_A. */
-export function keycodeMeaning(value: number): string {
-  return keycodeLegend(keycodeToName(value))
+export function keycodeMeaning(value: number, locale: Locale = 'pt-BR'): string {
+  return keycodeLegend(keycodeToName(value), locale)
 }
