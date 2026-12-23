@@ -84,6 +84,57 @@ export interface Messages {
     notVialBackup: string
     emptyVialLayout: string
     vialLayerRowCount: (layer: number, rows: number) => string
+    gameModeFileInDefaultImport: string
+  }
+  gameMode: {
+    buttonLabel: string
+    restoreShort: string
+    menuTitle: string
+    menuSubtitle: string
+    close: string
+    newBlank: string
+    newFpsPreset: string
+    exportAll: string
+    exportOne: string
+    importModes: string
+    activeBadge: string
+    activeBannerTitle: (name: string) => string
+    activeBannerHint: string
+    deactivate: string
+    reapply: string
+    activate: string
+    edit: string
+    duplicate: string
+    delete: string
+    lockWinBadge: string
+    changedKeys: (count: number) => string
+    emptyTitle: string
+    emptyBody: string
+    driftNotice: string
+    editingLabel: string
+    namePlaceholder: string
+    lockWinLabel: string
+    draftHint: string
+    resetKey: string
+    save: string
+    saveAndActivate: string
+    cancel: string
+    nameRequired: string
+    saved: (name: string) => string
+    deleted: (name: string) => string
+    imported: (count: number) => string
+    activatedDevice: (name: string, count: number) => string
+    activatedPreview: (name: string, count: number) => string
+    deactivatedDevice: (name: string, count: number) => string
+    deactivatedPreview: (name: string, count: number) => string
+    invalidFileFormat: string
+    unsupportedFileVersion: string
+    emptyImportFile: string
+    invalidModeEntry: (index: number) => string
+    missingModeName: (index: number) => string
+    invalidModeOverrides: (name: string) => string
+    invalidOverrideEntry: (name: string, cell: string) => string
+    unknownOverrideKeycode: (name: string, keycode: string) => string
   }
   keycodes: {
     holdLayer: (layer: string) => string
@@ -193,6 +244,70 @@ export const MESSAGES: Record<Locale, Messages> = {
       notVialBackup: 'Este arquivo não é um backup Vial.',
       emptyVialLayout: 'O layout Vial está vazio.',
       vialLayerRowCount: (layer, rows) => `Layer ${layer} do Vial precisa ter ${rows} linhas.`,
+      gameModeFileInDefaultImport:
+        'Este arquivo é de Game Mode. Use o botão Importar dentro do menu Game Mode.',
+    },
+    gameMode: {
+      buttonLabel: 'Game Mode',
+      restoreShort: 'Padrão',
+      menuTitle: 'Game Mode',
+      menuSubtitle:
+        'Perfis salvos localmente no navegador. Ative com 1 clique sem gastar layers extras do firmware.',
+      close: 'Fechar',
+      newBlank: 'Novo modo',
+      newFpsPreset: 'Preset FPS (Mão Esq.)',
+      exportAll: 'Exportar modos',
+      exportOne: 'Exportar este modo',
+      importModes: 'Importar modos',
+      activeBadge: 'Ativo',
+      activeBannerTitle: (name) => `Modo ativo: ${name}`,
+      activeBannerHint: 'Seu layout padrão está salvo em backup para restaurar em 1 clique.',
+      deactivate: 'Restaurar padrão',
+      reapply: 'Reaplicar modo',
+      activate: 'Ativar',
+      edit: 'Editar',
+      duplicate: 'Duplicar',
+      delete: 'Excluir',
+      lockWinBadge: 'Win travada',
+      changedKeys: (count) =>
+        `${count} ${count === 1 ? 'tecla alterada' : 'teclas alteradas'}`,
+      emptyTitle: 'Nenhum Game Mode criado ainda',
+      emptyBody:
+        'Crie um modo para o seu jogo favorito, ajuste as teclas no 2.5D/3D e ative com 1 clique sempre que for jogar.',
+      driftNotice:
+        'O teclado conectado difere do Game Mode ativo (alterado fora do RawKey). Você pode reaplicar o modo ou restaurar o padrão.',
+      editingLabel: 'Editando Game Mode',
+      namePlaceholder: 'Nome do jogo (ex.: Valorant, CS2)',
+      lockWinLabel: 'Travar tecla Win',
+      draftHint: 'Rascunho local — nada é gravado no teclado até você ativar.',
+      resetKey: 'Restaurar tecla',
+      save: 'Salvar',
+      saveAndActivate: 'Salvar e ativar',
+      cancel: 'Cancelar',
+      nameRequired: 'Informe um nome para o Game Mode.',
+      saved: (name) => `Game Mode "${name}" salvo.`,
+      deleted: (name) => `Game Mode "${name}" excluído.`,
+      imported: (count) =>
+        `${count} ${count === 1 ? 'Game Mode importado' : 'Game Modes importados'}.`,
+      activatedDevice: (name, count) =>
+        `Game Mode "${name}" ativado e gravado no teclado (${count} ${count === 1 ? 'tecla' : 'teclas'}).`,
+      activatedPreview: (name, count) =>
+        `Game Mode "${name}" ativado no preview (${count} ${count === 1 ? 'tecla' : 'teclas'}).`,
+      deactivatedDevice: (name, count) =>
+        `Game Mode "${name}" desativado. Layout padrão restaurado no teclado (${count} ${count === 1 ? 'tecla' : 'teclas'}).`,
+      deactivatedPreview: (name, count) =>
+        `Game Mode "${name}" desativado. Layout padrão restaurado (${count} ${count === 1 ? 'tecla' : 'teclas'}).`,
+      invalidFileFormat:
+        'Este arquivo não é um export de Game Mode do RawKey (use o Importar da barra superior para keymaps .json/.vil).',
+      unsupportedFileVersion: 'Versão de arquivo de Game Mode não suportada.',
+      emptyImportFile: 'O arquivo de Game Mode não contém nenhum modo.',
+      invalidModeEntry: (index) => `Game Mode na posição ${index} é inválido.`,
+      missingModeName: (index) => `Game Mode na posição ${index} precisa de um nome.`,
+      invalidModeOverrides: (name) => `Overrides inválidos no Game Mode "${name}".`,
+      invalidOverrideEntry: (name, cell) =>
+        `Posição inválida "${cell}" no Game Mode "${name}".`,
+      unknownOverrideKeycode: (name, keycode) =>
+        `Keycode desconhecido "${keycode}" no Game Mode "${name}".`,
     },
     keycodes: {
       holdLayer: (layer) => `Segura a layer ${layer}`,
@@ -315,6 +430,69 @@ export const MESSAGES: Record<Locale, Messages> = {
       notVialBackup: 'This file is not a Vial backup.',
       emptyVialLayout: 'Vial layout is empty.',
       vialLayerRowCount: (layer, rows) => `Vial layer ${layer} must have ${rows} rows.`,
+      gameModeFileInDefaultImport:
+        'This is a Game Mode file. Use the Import button inside the Game Mode menu.',
+    },
+    gameMode: {
+      buttonLabel: 'Game Mode',
+      restoreShort: 'Default',
+      menuTitle: 'Game Mode',
+      menuSubtitle:
+        'Profiles stored locally in your browser. Activate in 1 click without spending firmware layers.',
+      close: 'Close',
+      newBlank: 'New mode',
+      newFpsPreset: 'FPS Preset (Left Hand)',
+      exportAll: 'Export modes',
+      exportOne: 'Export this mode',
+      importModes: 'Import modes',
+      activeBadge: 'Active',
+      activeBannerTitle: (name) => `Active mode: ${name}`,
+      activeBannerHint: 'Your normal layout is backed up for 1-click restore.',
+      deactivate: 'Restore default',
+      reapply: 'Reapply mode',
+      activate: 'Activate',
+      edit: 'Edit',
+      duplicate: 'Duplicate',
+      delete: 'Delete',
+      lockWinBadge: 'Win locked',
+      changedKeys: (count) => `${count} ${count === 1 ? 'key changed' : 'keys changed'}`,
+      emptyTitle: 'No Game Modes yet',
+      emptyBody:
+        'Create a profile for your favorite game, customize keys in 2.5D/3D, and activate it in 1 click before playing.',
+      driftNotice:
+        'The connected keyboard differs from the active Game Mode (changed outside RawKey). You can reapply the mode or restore default.',
+      editingLabel: 'Editing Game Mode',
+      namePlaceholder: 'Game name (e.g. Valorant, CS2)',
+      lockWinLabel: 'Lock Win key',
+      draftHint: 'Local draft — nothing is written to the keyboard until you activate.',
+      resetKey: 'Reset key',
+      save: 'Save',
+      saveAndActivate: 'Save & activate',
+      cancel: 'Cancel',
+      nameRequired: 'Please enter a name for the Game Mode.',
+      saved: (name) => `Game Mode "${name}" saved.`,
+      deleted: (name) => `Game Mode "${name}" deleted.`,
+      imported: (count) =>
+        `${count} ${count === 1 ? 'Game Mode imported' : 'Game Modes imported'}.`,
+      activatedDevice: (name, count) =>
+        `Game Mode "${name}" activated and written to keyboard (${count} ${count === 1 ? 'key' : 'keys'}).`,
+      activatedPreview: (name, count) =>
+        `Game Mode "${name}" activated in preview (${count} ${count === 1 ? 'key' : 'keys'}).`,
+      deactivatedDevice: (name, count) =>
+        `Game Mode "${name}" deactivated. Default layout restored on keyboard (${count} ${count === 1 ? 'key' : 'keys'}).`,
+      deactivatedPreview: (name, count) =>
+        `Game Mode "${name}" deactivated. Default layout restored (${count} ${count === 1 ? 'key' : 'keys'}).`,
+      invalidFileFormat:
+        'This file is not a RawKey Game Mode export (use the Top Bar Import for .json/.vil keymaps).',
+      unsupportedFileVersion: 'Unsupported Game Mode file version.',
+      emptyImportFile: 'The Game Mode file contains no modes.',
+      invalidModeEntry: (index) => `Game Mode at index ${index} is invalid.`,
+      missingModeName: (index) => `Game Mode at index ${index} requires a name.`,
+      invalidModeOverrides: (name) => `Invalid overrides in Game Mode "${name}".`,
+      invalidOverrideEntry: (name, cell) =>
+        `Invalid position "${cell}" in Game Mode "${name}".`,
+      unknownOverrideKeycode: (name, keycode) =>
+        `Unknown keycode "${keycode}" in Game Mode "${name}".`,
     },
     keycodes: {
       holdLayer: (layer) => `Hold layer ${layer}`,

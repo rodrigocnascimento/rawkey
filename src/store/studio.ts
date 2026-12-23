@@ -28,6 +28,19 @@ export interface KeySelection {
   col: number
 }
 
+export interface KeymapBatchEntry {
+  layer: number
+  row: number
+  col: number
+  keycode: number
+}
+
+export interface KeymapBatchResult {
+  applied: number
+  writtenToDevice: boolean
+  error?: unknown
+}
+
 interface StudioState {
   keyboard: string
   mode: StudioMode
@@ -53,6 +66,8 @@ interface StudioState {
   setLayer: (layer: number) => void
   selectKey: (key: KeySelection | null) => void
   assignKey: (keycode: number) => Promise<void>
+  applyKeymapBatch: (changes: readonly KeymapBatchEntry[]) => Promise<KeymapBatchResult>
+  restoreKeymapSnapshot: (snapshot: number[][][]) => Promise<KeymapBatchResult>
   connect: () => Promise<void>
   disconnect: () => Promise<void>
   importDocument: (raw: unknown) => void
@@ -290,6 +305,64 @@ export const useStudio = create<StudioState>((set, get) => ({
         message: { kind: 'error', text: (_t, locale) => hidErrorMessage(error, locale) },
       })
     }
+  },
+
+  applyKeymapBatch: async (changes) => {
+    const { keymap, mode, connection } = get()
+    const previous = cloneKeymap(keymap)
+    const next = cloneKeymap(keymap)
+    const effective: KeymapBatchEntry[] = []
+
+    for (const change of changes) {
+      const layer = next[change.layer]
+      const row = layer?.[change.row]
+      if (!row || change.col < 0 || change.col >= row.length) continue
+      if (row[change.col] === change.keycode) continue
+      row[change.col] = change.keycode
+      effective.push(change)
+    }
+
+    if (effective.length === 0) {
+      return { applied: 0, writtenToDevice: false }
+    }
+
+    set({ keymap: next, listening: false })
+
+    if (mode !== 'live' || connection !== 'connected') {
+      return { applied: effective.length, writtenToDevice: false }
+    }
+
+    try {
+      for (const change of effective) {
+        await hidClient.setKeycode(change.layer, change.row, change.col, change.keycode)
+      }
+      return { applied: effective.length, writtenToDevice: true }
+    } catch (error) {
+      set({
+        keymap: previous,
+        message: { kind: 'error', text: (_t, locale) => hidErrorMessage(error, locale) },
+      })
+      return { applied: 0, writtenToDevice: false, error }
+    }
+  },
+
+  restoreKeymapSnapshot: async (snapshot) => {
+    const { keymap } = get()
+    const diff: KeymapBatchEntry[] = []
+    for (let layer = 0; layer < snapshot.length; layer += 1) {
+      const snapLayer = snapshot[layer] ?? []
+      for (let row = 0; row < snapLayer.length; row += 1) {
+        const snapRow = snapLayer[row] ?? []
+        for (let col = 0; col < snapRow.length; col += 1) {
+          const code = snapRow[col]
+          if (code === undefined) continue
+          if (keymap[layer]?.[row]?.[col] !== code) {
+            diff.push({ layer, row, col, keycode: code })
+          }
+        }
+      }
+    }
+    return get().applyKeymapBatch(diff)
   },
 
   connect: async () => {
