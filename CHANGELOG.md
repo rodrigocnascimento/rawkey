@@ -14,6 +14,21 @@ O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o 
 - **Aba Assistente IA no bottom dock**: exibe status (`WebMCP Ativo` / `Pausado` / aviso amigável quando indisponível indicando `chrome://flags/#enable-webmcp-testing`), lista de tools expostas, prompts de exemplo copiáveis e Card de Preview com diff clicável (`atual → novo`), **Aplicar no Teclado**, **Descartar** e **Desfazer último lote**.
 - **Testes unitários de WebMCP (`src/lib/webmcp/webmcp.test.ts`)**: cobertura de detecção SSR/superfícies/exceções, validação de propostas, fluxo preview → aplicar → desfazer e registro/cleanup.
 
+## [0.3.0] - 2026-12-27
+
+### Adicionado
+- **Game Mode (`src/lib/game-mode/`, `src/store/game-mode.ts`)**: perfis de jogo salvos localmente no navegador, ativados em 1 clique sobre o keymap normal sem gastar layers extras do firmware. Ao ativar ou restaurar, só as teclas que mudam são gravadas no teclado.
+- **Gerenciamento de perfis**: criar do zero ou a partir do preset **FPS (Mão Esquerda)**, editar, duplicar, excluir, exportar e importar em `.json`, com opção de bloquear a tecla Win esquerda.
+- **Rascunho com preview**: as teclas alteradas pelo perfil ficam destacadas nas vistas 2.5D e 3D antes de salvar, com opção de restaurar cada tecla.
+- **Aviso de divergência**: alerta quando o keymap do teclado conectado não corresponde ao Game Mode ativo.
+- **Meta tags sociais**: Open Graph, Twitter Card e URL canônica em `https`, com imagem de compartilhamento `og-image.png` (1200x630).
+- **Dock inferior redimensionável**: altura ajustável arrastando a borda, salva no navegador; duplo clique volta ao padrão.
+- **Testes de Game Mode (`src/lib/game-mode/game-mode.test.ts`)**.
+
+### Alterado
+- **Interface redesenhada**: cabeçalho reorganizado, novo visual dos controles, busca e filtros do dock na mesma linha e mensagens de status exibidas sobre o palco.
+- **Destaque de seleção**: teclas pressionadas ou selecionadas passam de amarelo para azul; o vermelho indica alterações do Game Mode.
+
 ## [0.2.1] - 2026-12-09
 
 ### Corrigido
@@ -39,7 +54,8 @@ O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o 
 - **Identidade visual e temas**: logo, ícone e favicon do RawKey, overlay loader inicial (~2s) na tela de entrada e alternância entre temas escuro e claro persistida localmente.
 - **Documentação e testes iniciais**: `README.md` (EN) e `README.pt-BR.md` (PT), além de testes unitários do protocolo VIA/Vial e keycodes QMK.
 
-[Não lançado]: https://github.com/rodrigocnascimento/rawkey/compare/v0.2.1...HEAD
+[Não lançado]: https://github.com/rodrigocnascimento/rawkey/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/rodrigocnascimento/rawkey/compare/v0.2.1...v0.3.0
 [0.2.1]: https://github.com/rodrigocnascimento/rawkey/compare/v0.2.0...v0.2.1
 [0.2.0]: https://github.com/rodrigocnascimento/rawkey/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/rodrigocnascimento/rawkey/releases/tag/v0.1.0
