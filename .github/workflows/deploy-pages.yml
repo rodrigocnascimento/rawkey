@@ -42,7 +42,8 @@ jobs:
       - name: Build static site
         env:
           BASE_PATH: ${{ steps.pages.outputs.base_path }}
-          VITE_SITE_URL: ${{ steps.pages.outputs.origin }}${{ steps.pages.outputs.base_path }}
+          # Fixed on purpose: the Pages `origin` output can be http://, which leaks into og:/twitter: tags.
+          VITE_SITE_URL: https://rodrigo.is-a.dev/rawkey
         run: pnpm build
 
       - name: Prepare Pages output
