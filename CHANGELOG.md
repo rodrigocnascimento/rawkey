@@ -6,14 +6,6 @@ O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o 
 
 ## [Não lançado]
 
-### Adicionado
-- **Módulo isolado de WebMCP (`src/lib/webmcp/`)**: suporte modular e desacoplado via *feature detection* SSR/SSG-safe para `navigator.modelContext` e `document.modelContext`, com registro e `cleanup` automático e contrato agnóstico `KeymapAiBridge` (pronto para futuros provedores como Cloudflare Worker ou BYOK).
-- **Tools WebMCP expostas**: `get_keyboard_state`, `search_keycodes`, `propose_keymap_changes` (com validação estrita contra matriz/QMK e gravação restrita ao preview visual) e `undo_last_batch`.
-- **Store de IA, Preview e Undo (`src/store/ai.ts`)**: feature flag `webMcpEnabled`, estado `pendingAiChanges` para revisão antes de gravar, `lastBatchBackup` para desfazer o lote inteiro em 1 clique e operações genéricas em lote (`applyKeymapBatch` / `restoreKeymapSnapshot`) em `src/store/studio.ts`.
-- **Preview visual nas vistas 2.5D e 3D**: destaque em verde esmeralda para teclas com alterações propostas pela IA em `KeyboardFlat` e `KeyboardStage`.
-- **Aba Assistente IA no bottom dock**: exibe status (`WebMCP Ativo` / `Pausado` / aviso amigável quando indisponível indicando `chrome://flags/#enable-webmcp-testing`), lista de tools expostas, prompts de exemplo copiáveis e Card de Preview com diff clicável (`atual → novo`), **Aplicar no Teclado**, **Descartar** e **Desfazer último lote**.
-- **Testes unitários de WebMCP (`src/lib/webmcp/webmcp.test.ts`)**: cobertura de detecção SSR/superfícies/exceções, validação de propostas, fluxo preview → aplicar → desfazer e registro/cleanup.
-
 ## [0.3.0] - 2026-12-27
 
 ### Adicionado
