@@ -1,13 +1,15 @@
 import { createFileRoute } from '@tanstack/react-router'
-import { Languages } from 'lucide-react'
 import { lazy, Suspense, useEffect, useState } from 'react'
+import { GameModeDraftBar } from '../components/studio/GameModeDraftBar.tsx'
+import { GameModeMenu } from '../components/studio/GameModeMenu.tsx'
 import { KeyboardFlat } from '../components/studio/KeyboardFlat.tsx'
 import { KeyboardInput } from '../components/studio/KeyboardInput.tsx'
 import { KeyPicker } from '../components/studio/KeyPicker.tsx'
 import { SplashLoader } from '../components/studio/SplashLoader.tsx'
 import { TopBar } from '../components/studio/TopBar.tsx'
 import type { StageView, StudioTheme } from '../components/studio/theme.ts'
-import { useI18n, useLocale } from '../lib/i18n/index.ts'
+import { resolveText, useI18n, useLocale } from '../lib/i18n/index.ts'
+import { useGameMode } from '../store/game-mode.ts'
 import { useStudio } from '../store/studio.ts'
 
 const KeyboardStage = lazy(() =>
@@ -18,8 +20,13 @@ export const Route = createFileRoute('/')({ component: StudioPage })
 
 function StudioPage() {
   const hydrateBrowser = useStudio((state) => state.hydrateBrowser)
+  const connection = useStudio((state) => state.connection)
+  const keymap = useStudio((state) => state.keymap)
+  const message = useStudio((state) => state.message)
   const hydrateLocale = useLocale((state) => state.hydrateLocale)
-  const { locale, setLocale, t } = useI18n()
+  const hydrateGameModes = useGameMode((state) => state.hydrateGameModes)
+  const checkHardwareDrift = useGameMode((state) => state.checkHardwareDrift)
+  const { locale, t } = useI18n()
   const [ready, setReady] = useState(false)
   const [view, setView] = useState<StageView>('space')
   const [theme, setTheme] = useState<StudioTheme>('dark')
@@ -27,56 +34,49 @@ function StudioPage() {
   useEffect(() => {
     setReady(true)
     hydrateLocale()
+    hydrateGameModes()
     const saved = window.localStorage.getItem('studio-theme')
     if (saved === 'light' || saved === 'dark') setTheme(saved)
     void hydrateBrowser()
-  }, [hydrateBrowser, hydrateLocale])
+  }, [hydrateBrowser, hydrateGameModes, hydrateLocale])
+
+  useEffect(() => {
+    checkHardwareDrift()
+  }, [checkHardwareDrift, connection, keymap])
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme
     window.localStorage.setItem('studio-theme', theme)
   }, [theme])
 
+  const messageText = message ? resolveText(message.text, locale) : null
+
   return (
     <main className="studio-shell">
       <SplashLoader />
       <KeyboardInput />
       <TopBar theme={theme} onTheme={setTheme} />
+      <GameModeDraftBar />
       <div className="studio-stage">
-        <div className="stage-switch">
-          <div className="stage-group" role="group" aria-label={t.stage.viewAria}>
-            <button
-              type="button"
-              className={`studio-btn stage-btn${view === 'flat' ? ' is-on' : ''}`}
-              onClick={() => setView('flat')}
-            >
-              2.5D
-            </button>
-            <button
-              type="button"
-              className={`studio-btn stage-btn${view === 'space' ? ' is-on' : ''}`}
-              onClick={() => setView('space')}
-            >
-              3D
-            </button>
-          </div>
+        <div className="stage-switch studio-segment" role="group" aria-label={t.stage.viewAria}>
           <button
             type="button"
-            role="switch"
-            aria-checked={locale === 'en-US'}
-            className="studio-btn stage-btn stage-lang-btn"
-            aria-label={t.topBar.switchLanguage}
-            title={t.topBar.switchLanguage}
-            onClick={() => setLocale(locale === 'pt-BR' ? 'en-US' : 'pt-BR')}
+            className={`studio-tab${view === 'flat' ? ' is-on' : ''}`}
+            onClick={() => setView('flat')}
           >
-            <Languages size={15} />
-            <span className={`stage-lang-toggle${locale === 'en-US' ? ' is-en' : ''}`} aria-hidden="true">
-              <span className="stage-lang-thumb" />
-              <span className={`stage-lang-option${locale === 'pt-BR' ? ' is-on' : ''}`}>PT</span>
-              <span className={`stage-lang-option${locale === 'en-US' ? ' is-on' : ''}`}>EN</span>
-            </span>
+            2.5D
+          </button>
+          <button
+            type="button"
+            className={`studio-tab${view === 'space' ? ' is-on' : ''}`}
+            onClick={() => setView('space')}
+          >
+            3D
           </button>
         </div>
+
+        <GameModeMenu />
+
         {view === 'flat' ? (
           <KeyboardFlat />
         ) : ready ? (
@@ -86,6 +86,16 @@ function StudioPage() {
         ) : (
           <div className="flat-board" />
         )}
+
+        {message && messageText ? (
+          <div
+            role="status"
+            className={`studio-toast${message.kind === 'error' ? ' is-error' : message.kind === 'success' ? ' is-ok' : ''}`}
+            title={messageText}
+          >
+            {messageText}
+          </div>
+        ) : null}
       </div>
       <KeyPicker />
     </main>

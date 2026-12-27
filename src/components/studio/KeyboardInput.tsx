@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
 import { browserCodeToKeycode, isTypingTarget } from '../../lib/input/browser-keys.ts'
+import { useGameMode } from '../../store/game-mode.ts'
 import { useStudio } from '../../store/studio.ts'
 
 /** Maps the computer keyboard onto the active layer and releases stuck keys. */
@@ -23,7 +24,18 @@ export function KeyboardInput() {
       if (keycode === null) return
       held.add(event.code)
       if (useStudio.getState().listening) {
-        void assignKey(keycode)
+        const gameState = useGameMode.getState()
+        const studioState = useStudio.getState()
+        if (gameState.draft && studioState.selected) {
+          gameState.setDraftKey(
+            studioState.activeLayer,
+            studioState.selected.row,
+            studioState.selected.col,
+            keycode,
+          )
+        } else {
+          void assignKey(keycode)
+        }
         useStudio.setState({ listening: false })
       }
       setPressedKeycode(keycode, true)

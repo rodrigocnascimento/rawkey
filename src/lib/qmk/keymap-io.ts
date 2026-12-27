@@ -1,3 +1,4 @@
+import { isGameModeExportFile } from '../game-mode/io.ts'
 import { MESSAGES, type Locale, type LocalizedText, type Messages } from '../i18n/index.ts'
 import { KC_NO, keycodeFromName, keycodeToName } from './keycodes.ts'
 import type { TapDance } from './layer-gesture.ts'
@@ -163,6 +164,9 @@ function pickVialExtras(raw: Record<string, unknown>): VialExtras {
 }
 
 export function parseKeymapDocument(raw: unknown, locale: Locale = 'pt-BR'): ParseResult {
+  if (isGameModeExportFile(raw)) {
+    return fail((m) => m.gameModeFileInDefaultImport, locale)
+  }
   if (!isRecord(raw)) return fail((m) => m.jsonNotObject, locale)
   if (typeof raw.keyboard !== 'string' || raw.keyboard.length === 0) {
     return fail((m) => m.missingKeyboard, locale)
