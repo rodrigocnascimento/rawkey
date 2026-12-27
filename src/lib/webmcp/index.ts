@@ -1,0 +1,33 @@
+export { createWebMcpBridge } from './bridge.ts'
+export { detectWebMcpSupport, resolveModelContext, type DetectionEnvironment } from './detect.ts'
+export { buildWebMcpTools, registerWebMcpTools } from './register.ts'
+export {
+  WEBMCP_TOOL_NAMES,
+  type AiProposalSource,
+  type GetKeyboardStateOutput,
+  type JsonSchema,
+  type JsonSchemaProperty,
+  type KeyboardHand,
+  type KeyboardKeySnapshot,
+  type KeycodeDictionaryAdapter,
+  type KeymapAiBridge,
+  type KeymapSnapshotSource,
+  type ModelContextApi,
+  type PendingAiProposal,
+  type ProposedKeyChangeInput,
+  type ProposeKeymapChangesInput,
+  type ProposeKeymapChangesOutput,
+  type RejectedKeyChange,
+  type SearchKeycodeMatch,
+  type SearchKeycodesInput,
+  type SearchKeycodesOutput,
+  type UndoLastBatchOutput,
+  type ValidatedKeyChange,
+  type WebMcpBridgeDeps,
+  type WebMcpDetection,
+  type WebMcpFeatureStatus,
+  type WebMcpRegistrationResult,
+  type WebMcpSurface,
+  type WebMcpToolDefinition,
+  type WebMcpToolName,
+} from './types.ts'

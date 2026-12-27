@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef } from 'react'
 import { Color, type Group, type MeshStandardMaterial } from 'three'
 import { useI18n } from '../../lib/i18n/index.ts'
 import { keycapFace } from '../../lib/qmk/keycodes.ts'
+import { useAiStore } from '../../store/ai.ts'
 import { useStudio } from '../../store/studio.ts'
 import { silakkaCap } from './keycap-skin.ts'
 import { disposeKeycapTextures, keycapTexture, type LegendInk } from './keycap-texture.ts'
@@ -11,6 +12,11 @@ import { casesFor, layoutToKeys, type Case3D, type Key3D } from './silakka-geome
 import type { StudioTheme } from './theme.ts'
 
 const PRESS_YELLOW = new Color('#ffe14a')
+const PREVIEW_EMERALD = new Color('#6ee7b7')
+const RING_YELLOW = new Color('#fbbf24')
+const RING_EMERALD = new Color('#10b981')
+const EMISSIVE_AMBER = new Color('#f59e0b')
+const EMISSIVE_EMERALD = new Color('#10b981')
 
 const HOME = {
   position: [0, 8.4, 9.4] as const,
@@ -29,7 +35,18 @@ function KeycapMesh({ spec }: { spec: Key3D }) {
   const ring = useRef<MeshStandardMaterial>(null)
   const depth = useRef(0)
   const id = `${spec.row}:${spec.col}`
-  const code = useStudio((state) => state.keymap[state.activeLayer]?.[spec.row]?.[spec.col] ?? 0)
+  const activeLayer = useStudio((state) => state.activeLayer)
+  const rawCode = useStudio((state) => state.keymap[state.activeLayer]?.[spec.row]?.[spec.col] ?? 0)
+  const pendingCode = useAiStore((state) => {
+    const proposal = state.pendingAiChanges
+    if (!proposal) return null
+    const match = proposal.changes.find(
+      (change) => change.layer === activeLayer && change.row === spec.row && change.col === spec.col,
+    )
+    return match ? match.nextCode : null
+  })
+  const hasPreview = pendingCode !== null
+  const code = pendingCode ?? rawCode
   const selected = useStudio((state) => state.selected?.row === spec.row && state.selected?.col === spec.col)
   const pressed = useStudio((state) => (state.pressCounts[id] ?? 0) > 0)
   const selectKey = useStudio((state) => state.selectKey)
@@ -38,7 +55,7 @@ function KeycapMesh({ spec }: { spec: Key3D }) {
   const releaseKey = useStudio((state) => state.releaseKey)
   const face = keycapFace(code)
   const style = silakkaCap(spec.row, spec.col)
-  const ink: LegendInk = pressed || selected ? 'dark' : style.ink
+  const ink: LegendInk = pressed || selected || hasPreview ? 'dark' : style.ink
   const baseColor = useMemo(() => new Color(style.color), [style.color])
   const glowMix = useRef(0)
   const texture = useMemo(
@@ -50,13 +67,19 @@ function KeycapMesh({ spec }: { spec: Key3D }) {
     const target = pressed ? 0.18 : 0
     depth.current += (target - depth.current) * Math.min(1, delta * 16)
     if (group.current) group.current.position.y = spec.position[1] - depth.current
-    const targetMix = pressed || selected ? 1 : 0
+    const active = pressed || selected
+    const targetMix = active || hasPreview ? 1 : 0
     glowMix.current += (targetMix - glowMix.current) * Math.min(1, delta * 14)
+    const tint = active ? PRESS_YELLOW : PREVIEW_EMERALD
     if (body.current) {
-      body.current.color.copy(baseColor).lerp(PRESS_YELLOW, glowMix.current * 0.88)
-      body.current.emissiveIntensity = glowMix.current * 0.45
+      body.current.color.copy(baseColor).lerp(tint, glowMix.current * 0.88)
+      body.current.emissive.copy(active ? EMISSIVE_AMBER : EMISSIVE_EMERALD)
+      body.current.emissiveIntensity = glowMix.current * (active ? 0.45 : 0.32)
     }
-    if (ring.current) ring.current.opacity = glowMix.current
+    if (ring.current) {
+      ring.current.color.copy(active ? RING_YELLOW : RING_EMERALD)
+      ring.current.opacity = glowMix.current
+    }
   })
 
   return (

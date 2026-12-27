@@ -31,6 +31,8 @@ export interface Messages {
   }
   picker: {
     dockAria: string
+    keycodesTab: string
+    aiTab: string
     collapse: string
     expand: string
     searchPlaceholder: string
@@ -39,6 +41,34 @@ export interface Messages {
     listening: string
     listenKey: string
     categories: Record<KeycodeCategory | 'all', string>
+  }
+  ai: {
+    webMcpActive: string
+    webMcpPaused: string
+    webMcpUnavailable: string
+    enableWebMcp: string
+    disableWebMcp: string
+    unsupportedTitle: string
+    unsupportedBody: string
+    exposedTools: string
+    examplePrompts: string
+    copied: string
+    copyPrompt: string
+    prompts: readonly string[]
+    previewTitle: string
+    previewPendingHint: string
+    rejectedSummary: (count: number) => string
+    applyToKeyboard: string
+    applying: string
+    discard: string
+    undoLastBatch: (count: number) => string
+    proposalReady: (count: number) => string
+    proposalDiscarded: string
+    appliedToDevice: (count: number) => string
+    appliedToPreview: (count: number) => string
+    batchUndone: (count: number) => string
+    nothingToUndo: string
+    noPendingProposal: string
   }
   studio: {
     matrixUnsupported: string
@@ -125,6 +155,8 @@ export const MESSAGES: Record<Locale, Messages> = {
     },
     picker: {
       dockAria: 'Atribuir tecla',
+      keycodesTab: 'Keycodes',
+      aiTab: 'Assistente IA',
       collapse: 'Recolher',
       expand: 'Expandir',
       searchPlaceholder: 'Buscar keycode',
@@ -140,6 +172,44 @@ export const MESSAGES: Record<Locale, Messages> = {
         layer: 'Layer',
         special: 'Especiais',
       },
+    },
+    ai: {
+      webMcpActive: 'WebMCP Ativo',
+      webMcpPaused: 'WebMCP Pausado',
+      webMcpUnavailable: 'WebMCP Indisponível',
+      enableWebMcp: 'Ativar WebMCP',
+      disableWebMcp: 'Desativar WebMCP',
+      unsupportedTitle: 'API experimental WebMCP não detectada neste navegador',
+      unsupportedBody:
+        'Mesmo no Chrome atualizado, o WebMCP ainda exige ativar a flag experimental chrome://flags/#enable-webmcp-testing (WebMCP for testing) e reiniciar o navegador (em localhost ou HTTPS). O restante do RawKey continua funcionando normalmente.',
+      exposedTools: 'Tools expostas',
+      examplePrompts: 'Exemplos de prompts para o agente',
+      copied: 'Copiado',
+      copyPrompt: 'Copiar prompt',
+      prompts: [
+        'Troque Caps Lock por Ctrl esquerdo na layer 0',
+        'Configure setas estilo Vim (H, J, K, L) na layer 1',
+        'Adicione Volume +, Volume - e Mudo na mão direita da layer 1',
+      ],
+      previewTitle: 'Proposta de alteração (Preview)',
+      previewPendingHint: 'Revise as teclas destacadas em verde antes de gravar.',
+      rejectedSummary: (count) =>
+        `${count} ${count === 1 ? 'alteração inválida descartada' : 'alterações inválidas descartadas'}`,
+      applyToKeyboard: 'Aplicar no Teclado',
+      applying: 'Aplicando…',
+      discard: 'Descartar',
+      undoLastBatch: (count) => `Desfazer último lote (${count})`,
+      proposalReady: (count) =>
+        `Proposta da IA pronta para revisão (${count} ${count === 1 ? 'tecla' : 'teclas'}).`,
+      proposalDiscarded: 'Proposta da IA descartada.',
+      appliedToDevice: (count) =>
+        `Lote aplicado e gravado no teclado (${count} ${count === 1 ? 'tecla' : 'teclas'}).`,
+      appliedToPreview: (count) =>
+        `Lote aplicado no preview (${count} ${count === 1 ? 'tecla' : 'teclas'}).`,
+      batchUndone: (count) =>
+        `Último lote desfeito (${count} ${count === 1 ? 'tecla restaurada' : 'teclas restauradas'}).`,
+      nothingToUndo: 'Não há nenhum lote anterior para desfazer.',
+      noPendingProposal: 'Aguardando propostas do agente. As alterações aparecem aqui em preview antes de tocar no teclado.',
     },
     studio: {
       matrixUnsupported:
@@ -247,6 +317,8 @@ export const MESSAGES: Record<Locale, Messages> = {
     },
     picker: {
       dockAria: 'Assign key',
+      keycodesTab: 'Keycodes',
+      aiTab: 'AI Assistant',
       collapse: 'Collapse',
       expand: 'Expand',
       searchPlaceholder: 'Search keycode',
@@ -262,6 +334,44 @@ export const MESSAGES: Record<Locale, Messages> = {
         layer: 'Layer',
         special: 'Special',
       },
+    },
+    ai: {
+      webMcpActive: 'WebMCP Active',
+      webMcpPaused: 'WebMCP Paused',
+      webMcpUnavailable: 'WebMCP Unavailable',
+      enableWebMcp: 'Enable WebMCP',
+      disableWebMcp: 'Disable WebMCP',
+      unsupportedTitle: 'Experimental WebMCP API not detected in this browser',
+      unsupportedBody:
+        'Even on up-to-date Chrome, WebMCP still requires enabling chrome://flags/#enable-webmcp-testing (WebMCP for testing) and relaunching the browser (on localhost or HTTPS). The rest of RawKey continues working normally.',
+      exposedTools: 'Exposed tools',
+      examplePrompts: 'Example prompts for your browser agent',
+      copied: 'Copied',
+      copyPrompt: 'Copy prompt',
+      prompts: [
+        'Swap Caps Lock for Left Ctrl on layer 0',
+        'Set up Vim-style arrows (H, J, K, L) on layer 1',
+        'Add Volume +, Volume -, and Mute on the right hand of layer 1',
+      ],
+      previewTitle: 'Proposed Changes (Preview)',
+      previewPendingHint: 'Review the green-highlighted keys before writing.',
+      rejectedSummary: (count) =>
+        `${count} invalid ${count === 1 ? 'change' : 'changes'} discarded`,
+      applyToKeyboard: 'Apply to Keyboard',
+      applying: 'Applying…',
+      discard: 'Discard',
+      undoLastBatch: (count) => `Undo last batch (${count})`,
+      proposalReady: (count) =>
+        `AI proposal ready for review (${count} ${count === 1 ? 'key' : 'keys'}).`,
+      proposalDiscarded: 'AI proposal discarded.',
+      appliedToDevice: (count) =>
+        `Batch applied and written to keyboard (${count} ${count === 1 ? 'key' : 'keys'}).`,
+      appliedToPreview: (count) =>
+        `Batch applied to preview (${count} ${count === 1 ? 'key' : 'keys'}).`,
+      batchUndone: (count) =>
+        `Last batch undone (${count} ${count === 1 ? 'key' : 'keys'} restored).`,
+      nothingToUndo: 'No previous batch available to undo.',
+      noPendingProposal: 'Waiting for agent proposals. Changes preview here safely before touching your keyboard.',
     },
     studio: {
       matrixUnsupported:

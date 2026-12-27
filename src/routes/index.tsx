@@ -6,6 +6,7 @@ import { KeyboardInput } from '../components/studio/KeyboardInput.tsx'
 import { KeyPicker } from '../components/studio/KeyPicker.tsx'
 import { SplashLoader } from '../components/studio/SplashLoader.tsx'
 import { TopBar } from '../components/studio/TopBar.tsx'
+import { WebMcpBridge } from '../components/studio/WebMcpBridge.tsx'
 import type { StageView, StudioTheme } from '../components/studio/theme.ts'
 import { useI18n, useLocale } from '../lib/i18n/index.ts'
 import { useStudio } from '../store/studio.ts'
@@ -41,6 +42,7 @@ function StudioPage() {
     <main className="studio-shell">
       <SplashLoader />
       <KeyboardInput />
+      <WebMcpBridge />
       <TopBar theme={theme} onTheme={setTheme} />
       <div className="studio-stage">
         <div className="stage-switch">
